@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Audiowide&family=Rajdhani:wght@600&display=swap');
+        body { background: #050505; color: #fff; font-family: 'Rajdhani', sans-serif; }
+        .tech-card { background: rgba(20, 20, 20, 0.9); border-left: 4px solid #f59e0b; box-shadow: 0 4px 15px rgba(245, 158, 11, 0.1); }
+        .neon-gold { text-shadow: 0 0 10px #f59e0b; }
+        .bet-btn { transition: 0.3s; }
+        .bet-btn:hover { filter: brightness(1.2); transform: scale(1.02); }
+    </style>
+</head>
+<body class="p-8">
+    <header class="text-center mb-12">
+        <h1 class="text-6xl font-bold uppercase neon-gold text-amber-500">SNEEZE.IO</h1>
+        <p class="tracking-[0.3em] opacity-60">GLOBAL TECH WARFARE & PREDICTION</p>
+    </header>
+
+    <div class="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-8">
+        <div class="tech-card p-6">
+            <h2 class="text-2xl font-bold mb-6 text-amber-500 flex items-center gap-2">
+                🚀 科技圈權力遊戲
+            </h2>
+            <div class="space-y-6">
+                <div class="border-b border-gray-800 pb-4">
+                    <p class="text-lg font-bold mb-3">馬斯克 (Musk) 告 奧特曼 (Altman) 誰會贏？</p>
+                    <div class="flex gap-4">
+                        <button class="bet-btn flex-1 bg-green-900 py-3 text-sm font-bold uppercase">Musk 勝 @ 1.85</button>
+                        <button class="bet-btn flex-1 bg-red-900 py-3 text-sm font-bold uppercase">Altman 勝 @ 2.05</button>
+                    </div>
+                </div>
+                <div>
+                    <p class="text-lg font-bold mb-3">Apple 下一代 AI 策略會反超 OpenAI 嗎？</p>
+                    <div class="flex gap-4">
+                        <button class="bet-btn flex-1 bg-green-900 py-3 text-sm font-bold uppercase">會 @ 2.10</button>
+                        <button class="bet-btn flex-1 bg-red-900 py-3 text-sm font-bold uppercase">不會 @ 1.75</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="casino-card p-6 border border-gray-800">
+            <h2 class="text-xl mb-4 text-gray-400 uppercase">即時戰況熱力圖</h2>
+            <div id="graph" class="h-48 flex items-end gap-1">
+                <div class="w-1/6 bg-amber-500 h-[30%]"></div>
+                <div class="w-1/6 bg-amber-600 h-[60%]"></div>
+                <div class="w-1/6 bg-amber-500 h-[45%]"></div>
+                <div class="w-1/6 bg-amber-600 h-[80%]"></div>
+                <div class="w-1/6 bg-amber-500 h-[55%]"></div>
+                <div class="w-1/6 bg-amber-600 h-[90%]"></div>
+            </div>
+            <div class="mt-6 text-center">
+                <div id="volume" class="text-4xl font-bold text-amber-500">$5,820,392,000</div>
+                <p class="text-xs uppercase mt-1">Total Tech Sector Stakes</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        setInterval(() => {
+            let v = parseInt(document.getElementById('volume').innerText.replace(/[^0-9]/g, ''));
+            document.getElementById('volume').innerText = '$' + (v + Math.floor(Math.random() * 8000) + 2000).toLocaleString();
+        }, 800);
+    </script>
+</body>
+</html>
