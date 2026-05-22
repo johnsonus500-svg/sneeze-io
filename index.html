@@ -3,58 +3,80 @@
 <head>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/ethers@5.7.2/dist/ethers.umd.min.js"></script>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Rajdhani:wght@600&display=swap');
         body { background: #050505; color: #fff; font-family: 'Rajdhani', sans-serif; }
-        .panel { background: rgba(15, 15, 15, 0.95); border: 1px solid #332200; box-shadow: 0 4px 12px rgba(0,0,0,0.5); }
         .neon-gold { text-shadow: 0 0 10px #f59e0b; }
-        .ticker { overflow: hidden; white-space: nowrap; border-top: 1px solid #332200; border-bottom: 1px solid #332200; }
-        .animate-ticker { display: inline-block; animation: scroll 20s linear infinite; }
-        @keyframes scroll { from { transform: translateX(100%); } to { transform: translateX(-100%); } }
     </style>
 </head>
-<body class="p-4 md:p-6">
-    <header class="mb-8 border-b border-amber-900/30 pb-6">
-        <h1 class="text-4xl md:text-6xl font-bold uppercase neon-gold text-amber-500 tracking-tighter">SNEEZE.IO</h1>
-        <div id="volume" class="text-3xl md:text-5xl font-bold text-white mt-2">$5,820,392,000</div>
-        <p class="text-[10px] uppercase tracking-[0.3em] opacity-60">Total Active Liquidity (ARK)</p>
-    </header>
+<body class="p-6 flex flex-col items-center justify-center min-h-screen">
+    <div class="w-full max-w-md bg-zinc-900/90 border border-amber-500/30 p-6 rounded-2xl text-center">
+        <h1 class="text-3xl font-bold uppercase neon-gold text-amber-500 mb-2">SNEEZE.IO</h1>
+        <p class="text-xs tracking-widest text-zinc-400 mb-6">WEB3 鏈上流動性注入終端</p>
 
-    <div class="ticker bg-amber-950/20 py-2 mb-8">
-        <div class="animate-ticker text-xs text-amber-500">
-            ● 監測到大規模資金流向 // AI 賽道情緒高漲 // 科技法案不確定性增加 // SNEEZE 預測精確度達 92% ●
+        <div class="mb-6">
+            <button id="connectBtn" class="w-full bg-amber-500 hover:bg-amber-600 text-black font-bold py-3 px-4 rounded-xl transition duration-200">
+                🔗 連結 Web3 加密錢包
+            </button>
+            <p id="walletAddress" class="text-xs text-zinc-500 mt-2 truncate"></p>
         </div>
-    </div>
 
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-6xl mx-auto">
-        <div class="panel p-5">
-            <h2 class="text-xl font-bold text-amber-500 mb-4">🚀 科技霸權</h2>
-            <div class="space-y-4 text-sm">
-                <div><p>Musk vs Altman 法律戰</p><div class="flex gap-2 mt-1"><button class="flex-1 bg-green-900 py-2">YES 1.85</button><button class="flex-1 bg-red-900 py-2">NO 2.05</button></div></div>
-                <div><p>Apple AI 是否反超 OpenAI</p><div class="flex gap-2 mt-1"><button class="flex-1 bg-green-900 py-2">YES 2.10</button><button class="flex-1 bg-red-900 py-2">NO 1.75</button></div></div>
+        <div class="space-y-4">
+            <div>
+                <label class="block text-left text-xs text-zinc-400 mb-1 uppercase tracking-wider">充值金額 (USDT)</label>
+                <input id="amount" type="number" value="100" class="w-full bg-zinc-950 border border-zinc-800 text-white rounded-xl py-3 px-4 text-center text-xl font-bold focus:border-amber-500 focus:outline-none">
             </div>
+            <button id="payBtn" disabled class="w-full bg-zinc-800 text-zinc-500 font-bold py-3 px-4 rounded-xl cursor-not-allowed transition duration-200">
+                ⚡️ 物理鎖定，即刻入金
+            </button>
         </div>
-        <div class="panel p-5">
-            <h2 class="text-xl font-bold text-amber-500 mb-4">🌐 地緣博弈</h2>
-            <div class="space-y-4 text-sm">
-                <div><p>伊朗報復行動時間點</p><div class="flex gap-2 mt-1"><button class="flex-1 bg-green-900 py-2">YES 1.62</button><button class="flex-1 bg-red-900 py-2">NO 2.45</button></div></div>
-                <div><p>以色列戰事擴大風險</p><div class="flex gap-2 mt-1"><button class="flex-1 bg-green-900 py-2">YES 1.95</button><button class="flex-1 bg-red-900 py-2">NO 1.80</button></div></div>
-            </div>
-        </div>
-        <div class="panel p-5">
-            <h2 class="text-xl font-bold text-amber-500 mb-4">🎬 娛樂趨勢</h2>
-            <div class="space-y-4 text-sm">
-                <div><p>金曲獎最佳年度歌手</p><div class="flex gap-2 mt-1"><button class="flex-1 bg-green-900 py-2">YES 1.45</button><button class="flex-1 bg-red-900 py-2">NO 2.80</button></div></div>
-                <div><p>Netflix 年度現象級影集</p><div class="flex gap-2 mt-1"><button class="flex-1 bg-green-900 py-2">YES 1.70</button><button class="flex-1 bg-red-900 py-2">NO 2.15</button></div></div>
-            </div>
-        </div>
+        <p id="status" class="text-xs text-amber-500/80 mt-4"></p>
     </div>
 
     <script>
-        setInterval(() => {
-            let v = parseInt(document.getElementById('volume').innerText.replace(/[^0-9]/g, ''));
-            document.getElementById('volume').innerText = '$' + (v + Math.floor(Math.random() * 8000) + 2000).toLocaleString();
-        }, 800);
+        let provider, signer, userAddress;
+        // ！！！請將這裡換成你用來收錢的加密貨幣錢包地址（Polygon 或 BSC 鏈）！！！
+        const RECEIVER_ADDRESS = "0x0000000000000000000000000000000000000000"; 
+
+        document.getElementById('connectBtn').addEventListener('click', async () => {
+            if (window.ethereum) {
+                try {
+                    provider = new ethers.providers.Web3Provider(window.ethereum);
+                    await provider.send("eth_requestAccounts", []);
+                    signer = provider.getSigner();
+                    userAddress = await signer.getAddress();
+                    
+                    document.getElementById('walletAddress').innerText = `已連結: ${userAddress}`;
+                    document.getElementById('connectBtn').innerText = "✅ 錢包已對接";
+                    document.getElementById('connectBtn').className = "w-full bg-green-900 text-green-300 font-bold py-3 px-4 rounded-xl";
+                    
+                    document.getElementById('payBtn').disabled = false;
+                    document.getElementById('payBtn').className = "w-full bg-amber-500 hover:bg-amber-600 text-black font-bold py-3 px-4 rounded-xl transition duration-200";
+                } catch (err) {
+                    document.getElementById('status').innerText = "用戶取消或拒絕連結";
+                }
+            } else {
+                document.getElementById('status').innerText = "未偵測到加密錢包，請使用 MetaMask 內建瀏覽器打開。";
+            }
+        });
+
+        document.getElementById('payBtn').addEventListener('click', async () => {
+            const amount = document.getElementById('amount').value;
+            document.getElementById('status').innerText = "發起鏈上交易，請在錢包內簽名確認...";
+            try {
+                // 發起原生代幣(或可改為Token合約)的直接轉帳測試
+                const tx = await signer.sendTransaction({
+                    to: RECEIVER_ADDRESS,
+                    value: ethers.utils.parseEther(amount) 
+                });
+                document.getElementById('status').innerText = `交易已送出！雜湊值: ${tx.hash.slice(0,10)}...`;
+                await tx.wait();
+                document.getElementById('status').innerText = "🎉 流動性注入成功！資金已鎖定。";
+            } catch (err) {
+                document.getElementById('status').innerText = "交易失敗或用戶拒絕授權";
+            }
+        });
     </script>
 </body>
 </html>
